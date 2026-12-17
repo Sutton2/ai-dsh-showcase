@@ -72,7 +72,7 @@
   <div class="tile__call">
     <div class="tile__call-text">
       <p class="tile__call-title">下一件作品是你的</p>
-      <p>用 DSH 完成作业后，按提交指南打包发给老师。审核与同意之后，它会署名挂在这里。</p>
+      <p>用 DSH 完成作业后，按提交指南向本仓库提 PR。教师核对同意与内容并合并后，它会署名挂在这里。</p>
       <a class="tile__call-link" href="#how">看提交指南</a>
     </div>
     <img class="tile__call-img" src="assets/img/electronic-module-….jpg" alt="…" width="1936" height="1283" loading="lazy">
