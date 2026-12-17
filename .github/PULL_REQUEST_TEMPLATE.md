@@ -13,4 +13,4 @@
 - [ ] ② 知悉可随时联系任课教师要求撤下。
 - [ ] ③ authors 仅姓名，不含学号、班级名单、成绩、凭据等个人信息与敏感数据。
 - [ ] ④ meta.json 中 consent 为 true，且本地 `python3 scripts/build.py` 通过。
-- [ ] ⑤ 本 PR 仅新增 works/ 下的作品目录，不改动其他文件。
+- [ ] ⑤ 本 PR 从 `template` 分支起步，仅新增一个 `works/<id>/` 作品目录，不改动其他文件。

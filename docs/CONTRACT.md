@@ -120,7 +120,8 @@ jobs: build（ubuntu-latest，actions/checkout@v4，actions/setup-python@v5 pyth
 ## 提交链（GitHub PR，2026-12-03 用户选定）
 
 - `build.py --strict`：consent/draft 的「跳过」变为校验错误（非零退出），供 PR CI 使用；默认行为不变。
-- `.github/workflows/validate.yml`：on pull_request；范围守卫（diff 全为 works/ 下新增，无 D/M）+ `build.py --strict`。
+- 分支（2026-12-17 用户选定）：`template`（空白模板，默认分支）为学生的起点；`main` = `template` + 已合并作品，是 PR 目标与 Pages 发布源。
+- `.github/workflows/validate.yml`：on pull_request(main)；范围守卫以 `origin/template` 与 PR 头的 merge-base 为基线——新增文件须全部在同一个 `works/<id>/` 目录内（不能散落在 `works/` 根下），无 D/M，其余路径无改动；再加 `build.py --strict`。
 - 学生提交由学生自己的 DSH 按 `docs/SUBMISSION.md` §2 指令流程执行（校验 → 单卡预览 → fork → 分支 → 复制 → push → PR）；仓库不提供提交脚本（2026-12-03 用户确认）。
 - `scripts/preview.py`：单卡本地预览（复用 card_html；封面/缩略图内嵌 data URL；自包含单文件 HTML，输出在作品目录外）；不 build 整站、不发布。
 - `.github/PULL_REQUEST_TEMPLATE.md`：填写区 + 同意/隐私/范围必勾清单。

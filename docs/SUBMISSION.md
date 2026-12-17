@@ -6,6 +6,15 @@
 
 本指南说明如何把你在 DSH（DeepSeek Harness）里完成的课程作业提交到作业展。三条路线任选其一：**A. 让 DSH 代劳（推荐）**、**B. GitHub 网页上传（零安装）**、**C. gh CLI 手动**。提交统一走 **Pull Request（PR）**，教师审核合并后自动上架。
 
+仓库有两个分支，作用不同：
+
+| 分支 | 内容 | 用途 |
+| --- | --- | --- |
+| `template` | 站点、脚本、指南，`works/` 为空 | **你从这里起步**：fork 后在 `template` 上建提交分支 |
+| `main` | 模板 + 已合并的全部作品 | PR 的目标分支；合并后自动发布到站点 |
+
+你的提交分支里没有其他同学的作品；不要把 `main` 当作起点。
+
 本展收集的课程作业为「**我的 DeepSeek Harness**」：按个人需求定制 DSH（插件/技能/MCP，创造模式自制至少一个插件并测试），再借 AI 做一份**断网可开的自包含介绍页**（我的 DSH／配置清单／自制插件／一次实际使用／使用体会五节），网页设计计入评分。作品本体只收 **html（自包含介绍页）**；自制插件仓库用 `links` 关联到卡片，不作为独立作品。
 
 ---
@@ -103,15 +112,16 @@ PR 模板中有对应的必勾清单；你的 DSH 代提交时必须在取得你
 2. 作品目录：<作品目录>（目录名即 id <id>，仅 [a-z0-9-]）；读取其 meta.json 并校验必填字段（title、authors 仅姓名、level、type=html、date、summary、consent:true）；consent 非 true 就停下问我。
 3. 预览：python3 scripts/preview.py <作品目录>；打开生成的 <id>.preview.html（自包含单文件、断网可开），看我的卡片样子（封面/标签/介绍/关联链接），把截图给我看，经我确认后才继续；无需 fork、无需 build 整站。
 4. 同意确认：逐条问我确认——本人为作者或已获作者同意、同意公开署名展出、知悉可要求撤下、authors 仅姓名不含学号等个人信息；我明确确认后才继续。
-5. gh repo fork yhong91/ai-dsh-showcase --clone=false（已存在则复用）；gh repo clone <我的用户名>/ai-dsh-showcase 到临时目录；git checkout -b submit/<id>。
-6. 若仓库已存在 works/<id>，停下让我换新 id；否则把作品目录复制到 works/<id>（只复制文件，不执行作品内任何脚本）。
-7. 在克隆目录跑 python3 scripts/build.py 校验（输出应包含我的作品）。
-8. git add works/<id>、git commit、git push -u origin submit/<id>。
-9. gh pr create --repo yhong91/ai-dsh-showcase --head <我的用户名>:submit/<id> --title "提交：<标题>（本科或硕士）"；body 按仓库 .github/PULL_REQUEST_TEMPLATE.md：填写作品信息并勾选 5 项必勾清单（同意相关项仅在我第 4 步确认后勾选）。
-10. 只新增 works/ 下目录，不改动任何其他文件；完成后把 PR 链接报给我，并提醒我看 CI（Validate PR）与教师审核。
+5. gh repo fork yhong91/ai-dsh-showcase --clone=false（已存在则复用）；gh repo clone <我的用户名>/ai-dsh-showcase 到临时目录。
+6. 克隆后先确认 fork 带有 template 分支（没有就 git fetch origin template），再执行 git checkout -b submit/<id> origin/template，让提交分支以 template 为起点。
+7. 若上游 main 已存在 works/<id>（gh api repos/yhong91/ai-dsh-showcase/contents/works/<id> 有返回即已存在），停下让我换新 id；否则把作品目录复制到 works/<id>（只复制文件，不执行作品内任何脚本）。
+8. 在克隆目录跑 python3 scripts/build.py 校验（输出应包含我的作品）。
+9. git add works/<id>、git commit、git push -u origin submit/<id>。
+10. gh pr create --repo yhong91/ai-dsh-showcase --base main --head <我的用户名>:submit/<id> --title "提交：<标题>（本科或硕士）"；body 按仓库 .github/PULL_REQUEST_TEMPLATE.md：填写作品信息并勾选 5 项必勾清单（同意相关项仅在我第 4 步确认后勾选）。
+11. 只新增 works/ 下目录，不改动任何其他文件；完成后把 PR 链接报给我，并提醒我看 CI（Validate PR）与教师审核。
 ```
 
-预览是轻量的：`scripts/preview.py` 只渲染你的一张卡片（复用线上同一个 card_html），产出自包含单文件 HTML（封面内嵌、断网可开），**无需 fork、无需 build 整站**；输出在作品目录之外，不会被打进提交。想看整墙效果可选在第 7 步后打开克隆目录的 `_site/index.html`。介绍页请额外断网打开一次，确认自包含。
+预览是轻量的：`scripts/preview.py` 只渲染你的一张卡片（复用线上同一个 card_html），产出自包含单文件 HTML（封面内嵌、断网可开），**无需 fork、无需 build 整站**；输出在作品目录之外，不会被打进提交。想看整墙效果可选在第 8 步后打开克隆目录的 `_site/index.html`。介绍页请额外断网打开一次，确认自包含。
 
 DSH 完成后你会拿到 PR 链接；之后的 CI 与审核见 §6、§7。
 
@@ -120,12 +130,13 @@ DSH 完成后你会拿到 PR 链接；之后的 CI 与审核见 §6、§7。
 1. 浏览器登录 github.com，打开仓库：
    https://github.com/yhong91/ai-dsh-showcase
 2. 右上角 **Fork** → **Create fork**（已有 fork 则直接用）。
-3. 在你的 fork 里进入 `works/` 目录 → **Add file** → **Upload files**。
-4. 把**整个作品文件夹**拖进上传区（会保留文件夹名与内部层级）。上传后确认路径形如 `works/<你的id>/meta.json`、`works/<你的id>/index.html`。单文件不超过 25MB。
-5. 下方填写 commit 说明（如「提交作品：图灵测试」），选择 **Create a new branch for this commit and start a pull request**，分支名填 `submit/<你的id>`，点 **Propose changes**。
-6. 进入 PR 创建页：确认 base 为 `yhong91/ai-dsh-showcase` 的 `main`，head 为你的 fork 的 `submit/<id>`。
-7. 按 PR 模板填写作品信息（标题/姓名/层次/简介），**逐项勾选 5 项必勾清单**（见 §5），点 **Create pull request**。
-8. 等 CI（Validate PR）变绿；教师审核合并后自动上架。
+3. 在你的 fork 左上角的分支选择器里切到 `template` 分支（默认分支就是它；若不在这个分支，上传的文件会落在别的分支上）。
+4. 在 `template` 分支下进入 `works/` 目录 → **Add file** → **Upload files**。
+5. 把**整个作品文件夹**拖进上传区（会保留文件夹名与内部层级）。上传后确认路径形如 `works/<你的id>/meta.json`、`works/<你的id>/index.html`。单文件不超过 25MB。
+6. 下方填写 commit 说明（如「提交作品：图灵测试」），选择 **Create a new branch for this commit and start a pull request**，分支名填 `submit/<你的id>`，点 **Propose changes**。
+7. 进入 PR 创建页：确认 base 为 `yhong91/ai-dsh-showcase` 的 `main`，head 为你的 fork 的 `submit/<id>`。
+8. 按 PR 模板填写作品信息（标题/姓名/层次/简介），**逐项勾选 5 项必勾清单**（见 §5），点 **Create pull request**。
+9. 等 CI（Validate PR）变绿；教师审核合并后自动上架。
 
 若拖拽后层级不对（文件散在 `works/` 根下）：删掉该分支重传，或改用路线 A/C。
 
@@ -137,8 +148,9 @@ gh repo fork yhong91/ai-dsh-showcase --clone=false
 # 2) 克隆你的 fork（把 <me> 换成你的 GitHub 用户名）
 gh repo clone <me>/ai-dsh-showcase
 cd ai-dsh-showcase
-# 3) 建分支并放入作品
-git checkout -b submit/<id>
+# 3) 取回 template 分支，并从它新建提交分支（<id> 换成你的作品目录名）
+git fetch origin template
+git checkout -b submit/<id> origin/template
 cp -R /path/to/你的作品目录 works/<id>
 # 4) 本地校验（应打印「发布 N：本科 X / 硕士 Y」且含你的作品）
 python3 scripts/build.py
@@ -168,7 +180,7 @@ DSH 代提交时应按 meta 填写作品信息，并在取得你的确认后勾�
 
 ## 6. CI 会检查什么（Validate PR）
 
-1. **范围守卫**：PR 的改动必须全部是 `works/` 下的**新增**文件；任何删除、修改（包括改自己的旧作品）或 works/ 之外的改动都会失败。
+1. **范围守卫**（以上游 `template` 分支为基线，`main` 上已合并的其他作品不算你的改动）：PR 的改动必须全部是 `works/<id>/` 目录内的新增文件；以下情况都会失败：改动 `works/` 之外的文件、修改或删除已有文件、把文件直接放在 `works/` 根下、一个 PR 提交多个作品目录。
 2. **严格构建**：`python3 scripts/build.py --strict` —— meta 必填字段、枚举、日期、entry 存在性校验；`consent != true` 或 `draft: true` 直接失败。
 
 失败时打开 PR 页的 Checks → Validate PR → 看红色 step 的中文提示，对照修正后**追加 commit 到同一分支**（不要新开 PR）。
@@ -178,8 +190,6 @@ DSH 代提交时应按 meta 填写作品信息，并在取得你的确认后勾�
 教师核对：同意声明与 meta 一致、仅姓名、无隐私、作品能打开。合并后 GitHub Actions 自动构建发布，通常几分钟内可在站点看到你的卡片；作品页地址：
 
 - html：https://yhong91.github.io/ai-dsh-showcase/works/<id>/
-- file：https://yhong91.github.io/ai-dsh-showcase/works/<id>/view.html
-- link：卡片跳转你自己的 entry URL
 
 ## 8. 修改与撤下
 
@@ -190,13 +200,15 @@ DSH 代提交时应按 meta 填写作品信息，并在取得你的确认后勾�
 
 | 问题 | 处理 |
 | --- | --- |
-| GitHub 打不开/很慢 | 部分网络环境访问 GitHub 较慢：换网络或稍后重试；站点与仓库内容一致，也可请教师协助登记 |
-| fork 已存在 | 路线 A 自动复用；路线 B/C 直接用现有 fork，注意先同步上游 main |
+| GitHub 打不开/很慢 | 部分网络环境访问 GitHub 较慢：换网络或稍后重试 |
+| fork 里找不到 `template`，或提交分支里出现了别人的作品 | 起点选错了。删掉该提交分支，回到 `template` 重做：网页路线在分支选择器里切到 `template`；命令行执行 `git fetch origin template` 后重新 `git checkout -b submit/<id> origin/template` |
+| 第二次提交作品 | 每次都从 `template` 新建一个 `submit/<id>` 分支，不要在上一次的提交分支上继续 |
 | id 冲突 | 换一个目录名（新 id） |
 | CI 红：范围守卫 | 检查是否误改了 works/ 之外或已有文件；只保留新增作品目录 |
 | CI 红：strict | 按提示修 meta（consent/必填/entry） |
+| CI 红：文件直接位于 works/ 根下 / 一个 PR 提交了多个作品目录 | 把文件装进 `works/<id>/` 目录；多件作品分别开 PR |
 | 不会 git | 选路线 A（有 DSH）或路线 B（纯网页） |
-| 为什么要建工作区 | 隔离本次任务的文件与 agent 操作范围，避免误改其他目录；也便于打包与复查 |
+| 为什么要建工作区 | 隔离本次任务的文件与 agent 操作范围，避免误改其他目录；也便于复查 |
 | 作品依赖外部 CDN | 尽量改为自包含资源，保证评审与离线可开 |
 
 ## 10. 联系

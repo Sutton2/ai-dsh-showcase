@@ -14,6 +14,8 @@ AI Introduction（人工智能概论）课作业展：学生定制自己的 Deep
 **站点地址**：<https://yhong91.github.io/ai-dsh-showcase/>
 **GitHub 仓库**：<https://github.com/yhong91/ai-dsh-showcase>
 
+仓库有两个分支：`template` 是空白模板（站点、脚本、指南，`works/` 为空），学生 fork 后从它起步；`main` 是 `template` 加上已合并的全部作品，是 PR 的目标分支，合并后自动发布到站点。
+
 ## 作品形式
 
 | 类型 | `type` 值 | 说明 |
@@ -37,16 +39,14 @@ AI Introduction（人工智能概论）课作业展：学生定制自己的 Deep
 | `consent` | `true` 表示本人同意公开署名展出；**必须为 `true` 才会发布** |
 
 3. 可选字段：`tags`、`entry`（入口文件或链接）、`thumbnail`（封面图：1:1、800×800、≤300KB，见指南封面优化清单）、`links`（关联仓库/页面链接，≤3 项）、`draft`、`demo`。`summary` 会作为项目介绍显示在作品卡片上。
-4. 提交 PR，以下方式任选（手动 gh CLI 命令见指南 §4）：
-   - **网页上传（不需要 git）**：Fork 本仓库 → 在你的 fork 里进入 `works/` 目录 → Add file → Upload files，把整个作品文件夹拖进去（保留目录名）→ 提交到一个新分支 → 向本仓库发起 Pull Request，按模板逐条勾选同意声明。
+4. 从 `template` 分支新建一个 `submit/<id>` 分支，放入 `works/<id>/`，再提交 PR，以下方式任选（手动 gh CLI 命令见指南 §4）：
+   - **网页上传（不需要 git）**：Fork 本仓库 → 切到 `template` 分支 → 进入 `works/` 目录 → Add file → Upload files，把整个作品文件夹拖进去（保留目录名）→ 提交到一个新分支 → 向本仓库发起 Pull Request，按模板逐条勾选同意声明。
    - **交给 DSH（推荐）**：把 [docs/SUBMISSION.md](docs/SUBMISSION.md) §2 的「DSH 提交指令」复制给你的 DSH，它按流程校验、fork、推送并建 PR（需一次性 gh 登录）。
-5. CI 自动检查：PR 只新增 `works/` 下目录、`meta.json` 校验通过且 `consent: true`。
+5. CI 自动检查（以上游 `template` 为基线）：PR 只新增一个 `works/<id>/` 目录、`meta.json` 校验通过且 `consent: true`。
 6. **提交前预览**：`python3 scripts/preview.py <作品目录>` 生成自包含单卡预览（无需 fork、无需 build 整站）；截图确认后再 push（见指南 §2 第 3 步）。
 7. 教师核对同意与内容后合并，站点自动构建发布。
 
 **详细分步指南**（DSH 一键 / 网页上传 / gh CLI 三条路线、meta.json 示例、CI 失败对照、修改与撤下）：[docs/SUBMISSION.md](docs/SUBMISSION.md)。
-
-网络条件不便使用 GitHub 时，联系任课教师协助登记。
 
 ## 隐私与同意
 
@@ -81,7 +81,7 @@ python3 scripts/build.py
 
 | 路径 | 内容 |
 | --- | --- |
-| `site/` | 站点模板与静态资源（`index.html`、`viewer.html`、`assets/`） |
+| `site/` | 站点模板与静态资源（`index.html`、`assets/`） |
 | `scripts/build.py` | 静态构建脚本（仅 Python 标准库） |
 | `scripts/preview.py` | 单卡本地预览（自包含 HTML，不 build 整站、不发布） |
 | `works/<id>/` | 每件作品一个目录，含 `meta.json` 与作品文件 |

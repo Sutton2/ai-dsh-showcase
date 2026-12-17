@@ -20,20 +20,38 @@ jobs:
       - name: 范围守卫（学生 PR 只允许新增 works/ 下目录）
         run: |
           set -euo pipefail
-          changed="$(git diff --name-only origin/main...HEAD)"
+          # 以模板分支为基线：学生从 template 起步，main 上已合并的其他作品不算本 PR 的改动
+          git fetch origin template --depth=1
+          base="$(git merge-base FETCH_HEAD HEAD)"
+          changed="$(git diff --name-only "$base" HEAD)"
           outside="$(printf '%s\n' "$changed" | grep -v '^works/' || true)"
           if [ -n "$outside" ]; then
             echo "错误：学生 PR 只允许新增 works/ 下的作品目录，以下改动超出范围：" >&2
             printf '%s\n' "$outside" >&2
             exit 1
           fi
-          deleted="$(git diff --name-only --diff-filter=D origin/main...HEAD)"
+          # 新增文件必须位于 works/<id>/ 之内，不能直接散落在 works/ 根下
+          added="$(git diff --name-only --diff-filter=A "$base" HEAD)"
+          shallow="$(printf '%s\n' "$added" | grep -E '^works/[^/]+$' || true)"
+          if [ -n "$shallow" ]; then
+            echo "错误：文件必须放在 works/<id>/ 目录内，以下文件直接位于 works/ 根下：" >&2
+            printf '%s\n' "$shallow" >&2
+            exit 1
+          fi
+          # 一个 PR 只提交一个作品目录
+          dirs="$(printf '%s\n' "$added" | cut -d/ -f1-2 | sort -u)"
+          if [ "$(printf '%s\n' "$dirs" | wc -l)" -gt 1 ]; then
+            echo "错误：一个 PR 只能提交一个作品目录，本 PR 新增了多个：" >&2
+            printf '%s\n' "$dirs" >&2
+            exit 1
+          fi
+          deleted="$(git diff --name-only --diff-filter=D "$base" HEAD)"
           if [ -n "$deleted" ]; then
             echo "错误：学生 PR 不允许删除文件：" >&2
             printf '%s\n' "$deleted" >&2
             exit 1
           fi
-          modified="$(git diff --name-only --diff-filter=M origin/main...HEAD)"
+          modified="$(git diff --name-only --diff-filter=M "$base" HEAD)"
           if [ -n "$modified" ]; then
             echo "错误：学生 PR 不允许修改已有文件（只能新增作品目录）：" >&2
             printf '%s\n' "$modified" >&2
