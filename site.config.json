@@ -1,5 +1,5 @@
 {
-  "siteTitle": "「我的 DeepSeek Harness」作品展",
+  "siteTitle": "AI Introduction 课程作品展",
   "tagline": "AI Introduction（人工智能概论）",
   "term": "2026–2027 秋",
   "teacher": "洪洋",
@@ -9,5 +9,9 @@
     "undergrad": { "label": "本科", "course": "AI Introduction（人工智能概论）" },
     "grad": { "label": "硕士", "course": "AI Introduction（人工智能概论）" }
   },
-  "types": { "html": "介绍页" }
+  "types": { "html": "网页作品" },
+  "assignments": {
+    "dsh": { "label": "我的 DSH", "full": "我的 DeepSeek Harness" },
+    "creative": { "label": "AI 创意项目", "full": "AI 创意项目：从想法到作品" }
+  }
 }

@@ -9,13 +9,14 @@
 
   function initFilters() {
     const controls = document.querySelector('.filter__controls');
-    const buttons = Array.from(controls.querySelectorAll('.filter__btn'));
     const search = document.getElementById('work-search');
     const count = document.getElementById('filter-count');
+    if (!controls || !search || !count) return;
+    const buttons = Array.from(controls.querySelectorAll('.filter__btn'));
     const tiles = Array.from(document.querySelectorAll('#work-list > .tile'));
     const config = readJson('site-config');
     const works = readJson('works-data');
-    let level = 'all';
+    const state = { filter: 'all', afilter: 'all' };
 
     function applyFilters() {
       const query = search.value.trim().toLowerCase();
@@ -23,13 +24,14 @@
 
       for (const tile of tiles) {
         if (tile.classList.contains('tile--call')) {
-          tile.hidden = level !== 'all' || query !== '';
+          tile.hidden = state.filter !== 'all' || state.afilter !== 'all' || query !== '';
           continue;
         }
 
-        const matchesLevel = level === 'all' || tile.dataset.level === level;
+        const matchesLevel = state.filter === 'all' || tile.dataset.level === state.filter;
+        const matchesAssignment = state.afilter === 'all' || (tile.dataset.assignment || 'dsh') === state.afilter;
         const matchesQuery = !query || (tile.dataset.search ?? '').includes(query);
-        tile.hidden = !matchesLevel || !matchesQuery;
+        tile.hidden = !(matchesLevel && matchesAssignment && matchesQuery);
         if (!tile.hidden) visible += 1;
       }
 
@@ -37,23 +39,29 @@
       if (count.textContent !== message) count.textContent = message;
     }
 
-    const totals = { all: 0, undergrad: 0, grad: 0 };
+    const totals = { filter: { all: 0, undergrad: 0, grad: 0 }, afilter: { all: 0, creative: 0, dsh: 0 } };
     if (Array.isArray(works)) {
-      totals.all = works.length;
       for (const work of works) {
-        if (work.level === 'undergrad' || work.level === 'grad') totals[work.level] += 1;
+        totals.filter.all += 1;
+        totals.afilter.all += 1;
+        if (work.level in totals.filter) totals.filter[work.level] += 1;
+        const assignment = work.assignment || 'dsh';
+        if (assignment in totals.afilter) totals.afilter[assignment] += 1;
       }
     }
 
     for (const button of buttons) {
-      const filter = button.dataset.filter;
-      const label = config?.levels?.[filter]?.label ?? button.textContent.trim();
-      const total = Array.isArray(works) ? totals[filter] : Number(button.dataset.count);
+      const group = button.dataset.filter !== undefined ? 'filter' : 'afilter';
+      const key = button.dataset[group];
+      const labels = group === 'filter' ? config?.levels : config?.assignments;
+      const label = labels?.[key]?.label ?? button.textContent.trim();
+      const total = totals[group][key];
       if (Number.isInteger(total)) button.setAttribute('aria-label', `${label}（${total} 件）`);
       button.addEventListener('click', () => {
-        level = filter;
+        state[group] = key;
         for (const item of buttons) {
-          item.setAttribute('aria-pressed', String(item === button));
+          const itemGroup = item.dataset.filter !== undefined ? 'filter' : 'afilter';
+          if (itemGroup === group) item.setAttribute('aria-pressed', String(item === button));
         }
         applyFilters();
       });

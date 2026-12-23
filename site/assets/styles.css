@@ -307,7 +307,20 @@ a {
 }
 
 .filter__controls {
-  gap: 12px 20px;
+  gap: 12px 28px;
+}
+
+.filter__group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.filter__label {
+  color: var(--muted);
+  font-size: var(--step-body);
+  font-weight: 600;
 }
 
 .filter__btn[aria-pressed='false'] {

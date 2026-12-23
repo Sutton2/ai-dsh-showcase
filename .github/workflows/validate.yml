@@ -57,5 +57,5 @@ jobs:
             printf '%s\n' "$modified" >&2
             exit 1
           fi
-      - name: 构建校验（strict，consent 必须为 true）
+      - name: 构建校验（strict：consent、repo、作业类型与网页文件白名单）
         run: python scripts/build.py --strict

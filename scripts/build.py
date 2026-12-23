@@ -29,10 +29,23 @@ ROOT = Path(__file__).resolve().parent.parent
 
 LEVELS = ("undergrad", "grad")
 TYPES = ("html",)
-REQUIRED = ("title", "authors", "level", "type", "date", "summary", "consent")
+ASSIGNMENTS = ("dsh", "creative")
+REQUIRED = ("assignment", "title", "authors", "level", "type", "date", "summary", "consent", "repo")
 ID_RE = re.compile(r"^[a-z0-9-]+$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+LONG_DIGITS_RE = re.compile(r"(?<!\d)\d{12}(?!\d)")
 SLOT_RE = re.compile(r"\{\{[A-Z_]+\}\}")
+
+# 网页作品目录允许携带的静态文件类型（代码本体、可执行文件、压缩包留在学生自己的 GitHub 仓库）。
+ALLOWED_EXTS = {
+    ".html", ".htm", ".css", ".js", ".mjs", ".json",
+    ".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".ico", ".avif",
+    ".woff", ".woff2", ".ttf", ".otf",
+    ".mp4", ".webm", ".mp3", ".wav", ".ogg", ".txt", ".vtt",
+}
+MAX_FILE_BYTES = 15 * 1024 * 1024
+MAX_WORK_BYTES = 60 * 1024 * 1024
+MAX_FILES = 300
 
 # 四组（背景, 文字）配色，按发布序号轮换；与卡片 data-pair 配色一致。
 PAIRS = (
@@ -47,7 +60,7 @@ CALL_CARD = """<article class="tile tile--call" data-level="all" data-type="call
   <div class="tile__call">
     <div class="tile__call-text">
       <p class="tile__call-title">下一件作品是你的</p>
-      <p>用 DSH 完成作业后，按提交指南向本仓库提 PR。教师核对同意与内容并合并后，它会署名挂在这里。</p>
+      <p>把作业仓库地址和网页内容按提交指南提 PR。教师核对同意与内容并合并后，它会署名挂在这里。</p>
       <a class="tile__call-link" href="#how">看提交指南</a>
     </div>
     <img class="tile__call-img" src="assets/img/electronic-module-powers-samas-punched-card-computer.jpg" alt="Powers-Samas 穿孔卡片计算机的电子模块，1960 年代" width="1936" height="1283" loading="lazy">
@@ -85,6 +98,51 @@ def should_skip(meta):
     return None
 
 
+def valid_repo_url(value):
+    """校验 https://github.com/<owner>/<repo> 形式的公开仓库地址。"""
+    if not isinstance(value, str) or not value.strip():
+        return False
+    p = urlparse(value.strip())
+    if p.scheme != "https" or (p.netloc or "").lower() != "github.com":
+        return False
+    if p.query or p.fragment:
+        return False
+    parts = [part for part in p.path.split("/") if part]
+    if len(parts) != 2 or ".." in parts or parts[0].startswith("."):
+        return False
+    repo = parts[1][:-4] if parts[1].endswith(".git") else parts[1]
+    return bool(repo) and not repo.startswith(".")
+
+
+def validate_web_files(workdir, bad):
+    """校验作品目录内只含安全网页文件、无软链、无隐私文件名且体积受控。"""
+    total_bytes = 0
+    count = 0
+    for p in sorted(workdir.rglob("*")):
+        if p.is_symlink():
+            bad("作品目录不允许包含软链接：{}".format(p.relative_to(workdir).as_posix()))
+            continue
+        if not p.is_file():
+            continue
+        rel = p.relative_to(workdir).as_posix()
+        count += 1
+        if any(part.startswith(".") for part in Path(rel).parts):
+            bad("作品目录不允许隐藏文件（如 .env / .DS_Store）：{}".format(rel))
+        ext = p.suffix.lower()
+        if ext not in ALLOWED_EXTS:
+            bad("不允许的文件类型 {}（{}）；只收网页静态文件，代码/可执行文件/压缩包请放在 GitHub 仓库".format(ext or "(无扩展名)", rel))
+        if LONG_DIGITS_RE.search(rel):
+            bad("文件名含连续长数字（疑似学号），请改为 index.html 等普通文件名：{}".format(rel))
+        size = p.stat().st_size
+        if size > MAX_FILE_BYTES:
+            bad("单文件超过 15MB（{}，{:.1f}MB），大文件请放 GitHub 仓库并用链接关联".format(rel, size / 1024 / 1024))
+        total_bytes += size
+    if count > MAX_FILES:
+        bad("文件数 {} 超过上限 {}，网页目录只放前端页面与必要资源，其余放 GitHub 仓库".format(count, MAX_FILES))
+    if total_bytes > MAX_WORK_BYTES:
+        bad("作品目录总大小 {:.1f}MB 超过 60MB 上限，大资源请放 GitHub 仓库".format(total_bytes / 1024 / 1024))
+
+
 def validate_meta(meta, wid, workdir):
     """校验一份 meta.json。返回 (错误列表, 规范化 entry, 规范化 thumbnail)。"""
     errs = []
@@ -96,6 +154,8 @@ def validate_meta(meta, wid, workdir):
         if key not in meta:
             bad("缺少必填字段 {}".format(key))
 
+    if "assignment" in meta and meta["assignment"] not in ASSIGNMENTS:
+        bad("assignment 须为 dsh（我的 DeepSeek Harness）或 creative（AI 创意项目）")
     if "title" in meta and (not isinstance(meta["title"], str) or not meta["title"].strip()):
         bad("title 须为非空字符串")
     if "authors" in meta:
@@ -105,7 +165,9 @@ def validate_meta(meta, wid, workdir):
     if "level" in meta and meta["level"] not in LEVELS:
         bad("level 须为 undergrad 或 grad")
     if "type" in meta and meta["type"] not in TYPES:
-        bad("type 须为 html（自包含介绍页）；仓库请用 links 关联")
+        bad("type 须为 html（网页作品目录）")
+    if "repo" in meta and not valid_repo_url(meta["repo"]):
+        bad("repo 须为 GitHub 仓库地址，形如 https://github.com/<用户名>/<仓库名>")
     if "date" in meta:
         d = meta["date"]
         ok = isinstance(d, str) and DATE_RE.match(d)
@@ -146,6 +208,9 @@ def validate_meta(meta, wid, workdir):
         if flag in meta and not isinstance(meta[flag], bool):
             bad("{} 须为布尔值".format(flag))
 
+    if workdir.is_dir():
+        validate_web_files(workdir, bad)
+
     wtype = meta.get("type")
     entry = meta.get("entry")
     thumb = meta.get("thumbnail")
@@ -153,8 +218,8 @@ def validate_meta(meta, wid, workdir):
     if wtype == "html":
         if entry is None:
             entry = "index.html"
-        if not isinstance(entry, str) or not entry:
-            bad("html 型必须提供目录内的 entry 文件")
+        if not isinstance(entry, str) or not entry or not entry.lower().endswith((".html", ".htm")):
+            bad("html 型 entry 须为目录内的 .html 网页入口文件")
             entry = None
         else:
             rel = safe_rel(entry, workdir)
@@ -330,26 +395,30 @@ def card_html(work, media_src, config):
     meta = work["meta"]
     wid = work["id"]
     demo = bool(meta.get("demo", False))
-    href, blank = "works/{}/".format(wid), True
+    assignment = meta.get("assignment", "dsh")
+    assignment_label = (config.get("assignments", {}).get(assignment, {}) or {}).get("label", assignment)
+    href = work.get("url") or "works/{}/".format(wid)
+    blank = True
     target = ' target="_blank" rel="noopener"' if blank else ""
     tags = meta.get("tags") or []
-    search = " ".join([meta["title"]] + list(meta["authors"]) + list(tags) + [meta["summary"]]).lower()
-    spans = [config["levels"][meta["level"]]["label"], config["types"][meta["type"]]]
+    search = " ".join([meta["title"], assignment_label] + list(meta["authors"]) + list(tags) + [meta["summary"]]).lower()
+    spans = [config["levels"][meta["level"]]["label"], assignment_label]
     if demo:
         spans.append("示例")
     spans.append(meta["date"][:7])
     meta_row = "".join("<span>{}</span>".format(esc(s)) for s in spans)
     links = meta.get("links") or []
-    links_row = ""
-    if links:
-        links_row = '    <p class="tile__row tile__row--links">{}</p>\n'.format(
-            "".join(
-                '<a href="{}" target="_blank" rel="noopener">{}</a>'.format(esc(x["url"]), esc(x["label"]))
-                for x in links
-            )
-        )
+    anchors = []
+    repo = str(meta.get("repo") or "").strip()
+    if repo:
+        anchors.append('<a href="{}" target="_blank" rel="noopener">项目仓库</a>'.format(esc(repo)))
+    for x in links:
+        if repo and str(x["url"]).rstrip("/") == repo.rstrip("/"):
+            continue
+        anchors.append('<a href="{}" target="_blank" rel="noopener">{}</a>'.format(esc(x["url"]), esc(x["label"])))
+    links_row = '    <p class="tile__row tile__row--links">{}</p>\n'.format("".join(anchors)) if anchors else ""
     return (
-        '<article class="tile" data-level="{level}" data-type="{type}" data-demo="{demo}"\n'
+        '<article class="tile" data-level="{level}" data-type="{type}" data-assignment="{assignment}" data-demo="{demo}"\n'
         '         data-search="{search}">\n'
         '  <a class="tile__media" href="{href}"{target}>\n'
         '    <img class="tile__img" src="{src}" alt="《{title}》作品预览" width="800" height="800" loading="lazy">\n'
@@ -363,6 +432,7 @@ def card_html(work, media_src, config):
         "</article>".format(
             level=esc(meta["level"]),
             type=esc(meta["type"]),
+            assignment=esc(assignment),
             demo="true" if demo else "false",
             search=esc(search),
             href=esc(href),
@@ -396,13 +466,17 @@ def process_work(work, out, config):
         (dest / "cover.svg").write_text(make_cover_svg(meta["title"], work["index"], cover_identity(meta, config)), encoding="utf-8")
         media = "works/{}/cover.svg".format(wid)
         print("提示：works/{} 未提供 thumbnail，已生成色块封面；自定义封面见指南封面优化清单".format(wid))
-    url = "works/{}/".format(wid)
+    entry = work.get("entry") or "index.html"
+    url = "works/{}/".format(wid) if entry == "index.html" else "works/{}/{}".format(wid, quote(entry, safe="/"))
+    work["url"] = url
 
     record = {
         "id": wid,
         "title": meta["title"],
         "authors": meta["authors"],
         "level": meta["level"],
+        "assignment": meta.get("assignment", "dsh"),
+        "repo": meta.get("repo", ""),
         "type": meta["type"],
         "tags": meta.get("tags") or [],
         "summary": meta["summary"],
