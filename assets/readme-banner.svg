@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="440" viewBox="0 0 1600 440">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#e4e1dd" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1600" height="440" fill="#eeecea"/>
+  <rect width="1600" height="440" fill="url(#grid)"/>
+  <!-- Left text block -->
+  <rect x="64" y="50" width="358" height="38" fill="#206553"/>
+  <text x="80" y="76" font-family="Inter, PingFang SC, Hiragino Sans GB, sans-serif" font-size="20" font-weight="700" letter-spacing="1.5" fill="#ffffff">AI INTRODUCTION · 课程作业展</text>
+
+  <text x="60" y="184" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="78" font-weight="800" letter-spacing="-2" fill="#122926">把作业做成作品</text>
+  <text x="64" y="248" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="30" font-weight="600" fill="#206553">AI 创意项目  ×  我的 DeepSeek Harness</text>
+
+  <rect x="64" y="302" width="646" height="70" fill="#fbfcf4" stroke="#c8d1c6" stroke-width="2"/>
+  <rect x="82" y="319" width="54" height="36" fill="#cff19a"/>
+  <text x="95" y="344" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="19" font-weight="800" fill="#122926">PR</text>
+  <text x="152" y="345" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="25" font-weight="600" fill="#122926">github.com/yhong91/ai-dsh-showcase</text>
+
+  <!-- Right diagram panel -->
+  <rect x="760" y="36" width="776" height="368" rx="14" fill="#122926"/>
+  <text x="796" y="84" font-family="PingFang SC, sans-serif" font-size="20" font-weight="700" fill="#bbd2c6">仓库地址 + 网页内容，经 PR 合并上架</text>
+
+  <!-- Input 1: repo -->
+  <rect x="796" y="112" width="256" height="116" rx="10" fill="#28443d" stroke="#648077" stroke-width="1.5"/>
+  <!-- git branch icon -->
+  <circle cx="834" cy="142" r="8" fill="#cff19a"/>
+  <circle cx="834" cy="196" r="8" fill="#cff19a"/>
+  <circle cx="872" cy="162" r="8" fill="#cff19a"/>
+  <path d="M834 150V188M872 170C872 196 850 196 842 196" stroke="#cff19a" stroke-width="3" fill="none"/>
+  <text x="894" y="152" font-family="ui-monospace, Menlo, monospace" font-size="22" font-weight="700" fill="#f5f5ec">repo</text>
+  <text x="894" y="180" font-family="PingFang SC, sans-serif" font-size="17" fill="#bbd2c6">GitHub 仓库地址</text>
+  <text x="814" y="216" font-family="ui-monospace, Menlo, monospace" font-size="13" fill="#9cc2b3">https://github.com/…</text>
+
+  <!-- Input 2: html -->
+  <rect x="796" y="248" width="256" height="116" rx="10" fill="#28443d" stroke="#648077" stroke-width="1.5"/>
+  <rect x="814" y="270" width="66" height="50" rx="5" fill="none" stroke="#cff19a" stroke-width="3"/>
+  <path d="M814 284H880" stroke="#cff19a" stroke-width="3"/>
+  <circle cx="823" cy="277" r="2.2" fill="#cff19a"/><circle cx="830" cy="277" r="2.2" fill="#cff19a"/>
+  <rect x="822" y="293" width="48" height="5" rx="2" fill="#cff19a"/>
+  <rect x="822" y="304" width="32" height="5" rx="2" fill="#9cc2b3"/>
+  <text x="894" y="288" font-family="ui-monospace, Menlo, monospace" font-size="21" font-weight="700" fill="#f5f5ec">index.html</text>
+  <text x="894" y="316" font-family="PingFang SC, sans-serif" font-size="17" fill="#bbd2c6">网页内容</text>
+  <text x="814" y="350" font-family="ui-monospace, Menlo, monospace" font-size="13" fill="#9cc2b3">works/&lt;id&gt;/</text>
+
+  <!-- Connector arrows -->
+  <path d="M1052 170 H1102 V238 H1124" stroke="#bbd2c6" stroke-width="3" fill="none"/>
+  <path d="M1052 306 H1102 V238" stroke="#bbd2c6" stroke-width="3" fill="none"/>
+  <path d="M1116 229 L1130 238 L1116 247" stroke="#cff19a" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Output: showcase card stack -->
+  <rect x="1144" y="122" width="352" height="222" rx="12" fill="#cff19a"/>
+  <text x="1172" y="160" font-family="PingFang SC, sans-serif" font-size="24" font-weight="800" fill="#122926">课程作业展作品墙</text>
+  <rect x="1172" y="180" width="92" height="76" rx="5" fill="#122926"/>
+  <rect x="1278" y="180" width="92" height="76" rx="5" fill="#5c6b54"/>
+  <rect x="1384" y="180" width="84" height="76" rx="5" fill="#206553"/>
+  <path d="M1188 218 L1214 202 L1246 224" stroke="#cff19a" stroke-width="4" fill="none"/>
+  <rect x="1290" y="198" width="68" height="8" fill="#cff19a"/>
+  <rect x="1290" y="214" width="48" height="8" fill="#dce8d9"/>
+  <rect x="1394" y="202" width="64" height="8" fill="#cff19a"/>
+  <rect x="1394" y="220" width="44" height="8" fill="#9cc2b3"/>
+  <text x="1172" y="290" font-family="PingFang SC, sans-serif" font-size="18" font-weight="600" fill="#122926">点开看网页 · 项目仓库直达源码</text>
+  <text x="1172" y="320" font-family="ui-monospace, Menlo, monospace" font-size="14" fill="#28443d">yhong91.github.io/ai-dsh-showcase</text>
+</svg>
