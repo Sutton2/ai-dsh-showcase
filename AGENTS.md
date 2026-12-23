@@ -7,7 +7,7 @@
 - 接口契约：`docs/CONTRACT.md` —— 写 scope 表、`works/<id>/meta.json` 字段、构建流程、模板槽、卡片 HTML 与设计 token 都在契约里定义；实现前必读。
 - 设计依据：`.taste-skill/notes.md`（文案 deck 全文）与 `.taste-skill/direction.json`（方向单）。该目录为本地参考，**不入库**。
 - 设计规则：`design-taste-frontend` skill（house rules）。
-- README 面向访客，保留作品展介绍和入口。学生阅读 `docs/SUBMISSION.md`，给 DSH 的指令集中在 `docs/DSH.md`，提交时核对 `.github/PULL_REQUEST_TEMPLATE.md`。
+- README 面向访客，保留作品展介绍和作业入口。`docs/assignments/` 放作业说明和示例，`docs/prompts/` 放同名的 AI 提交指令。`dsh.md` 供本科生和研究生个人使用，`creative.md` 仅供本科生小组使用。公共流程见 `docs/SUBMISSION.md`，提交时核对 `.github/PULL_REQUEST_TEMPLATE.md`。
 - 学习通作业正文在课程工作区维护，不入库。写入与发放须教师确认。
 - 课程名对外统一为 `AI Introduction（人工智能概论）`（2026-12-03 用户确认）；本科/硕士是同一门课的两个层次，不再并列两个课程名。
 

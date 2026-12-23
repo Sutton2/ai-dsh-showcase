@@ -5,7 +5,7 @@
 - 所属作业（AI 创意项目 / 我的 DeepSeek Harness）：
 - 作品标题：
 - 署名（个人填本人姓名，小组注明「见 meta.json 的 members」，逐人分工只填一次）：
-- 层次（undergrad / grad）：
+- 层次（本科生 undergrad，研究生 grad。AI 创意项目仅限本科生）：
 - GitHub 仓库地址（https://github.com/…，须公开可访问）：
 - 网页入口（默认 index.html）：
 - 一句话简介（不超过 60 字）：

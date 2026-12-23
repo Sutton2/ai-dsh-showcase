@@ -200,6 +200,8 @@ def validate_meta(meta, wid, workdir):
     validate_credits(meta, bad)
     if "level" in meta and meta["level"] not in LEVELS:
         bad("level 须为 undergrad 或 grad")
+    elif meta.get("assignment") == "creative" and meta.get("level") == "grad":
+        bad("AI 创意项目仅限本科生（creative + undergrad）。研究生请按个人作业说明提交 dsh + grad")
     if "type" in meta and meta["type"] not in TYPES:
         bad("type 须为 html（网页作品目录）")
     if "repo" in meta and not valid_repo_url(meta["repo"]):
