@@ -1,8 +1,8 @@
+# AI Introduction 课程作品展 · ai-dsh-showcase
+
 <p align="center">
   <img src="assets/banner.png" alt="AI Introduction 课程作业展：把仓库地址与网页内容通过 PR 合并进课程作品墙" width="100%">
 </p>
-
-# AI Introduction 课程作品展 · ai-dsh-showcase
 
 AI Introduction（人工智能概论）课作业展，展出两类动手作业：**「AI 创意项目：从想法到作品」**（小组）与**「我的 DeepSeek Harness」**（个人定制 DSH、自制插件并做介绍页）。学生通过 **GitHub Pull Request** 把作业的 **GitHub 仓库地址**与**网页内容**一起合并进本仓库；经作者同意后仅署名姓名，在 GitHub Pages 静态画廊中公开展出。任课教师：洪洋。
 
