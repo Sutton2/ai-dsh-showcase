@@ -57,7 +57,7 @@
         </div>
         <div data-reveal>
           <dt>仓库 + 网页</dt>
-          <dd>只写姓名，经同意展出</dd>
+          <dd>作品经作者同意后展出</dd>
         </div>
       </dl>
       <figure class="intro__photo" data-reveal>
@@ -100,7 +100,7 @@
       <div class="frame grid" data-reveal-group>
         <div class="how__intro">
           <h2 id="how-title" class="section-title" data-reveal>怎么交作业</h2>
-          <p data-reveal>仓库地址填进 meta.json，网页文件放进作品目录，按指南提 PR，教师核对同意与内容后合并上架。</p>
+          <p data-reveal>把仓库地址写进 meta.json，小组还要逐人填写姓名和分工。连同网页一起提交 PR，教师审核合并后上架。</p>
           <figure class="how__photo" data-reveal>
             <figcaption>Powers-Samas 穿孔计算机的内存鼓，1960 年代</figcaption>
             <img src="assets/img/memory-drum-powers-samas-punch-card-computer.jpg" alt="Powers-Samas 穿孔卡片计算机的内存鼓，黄铜筒体与电子管阵列" width="1261" height="1504" loading="lazy">
@@ -118,7 +118,7 @@
           <div class="receipt__group">
             <h4 data-reveal>提交</h4>
             <dl>
-              <div class="receipt__row" data-reveal><dt>Fork 仓库、按指南提 PR</dt><dd><a href="https://github.com/yhong91/ai-dsh-showcase/blob/main/docs/SUBMISSION.md">提交指南</a></dd></div>
+              <div class="receipt__row" data-reveal><dt>提交作品前阅读</dt><dd><a href="https://github.com/yhong91/ai-dsh-showcase/blob/main/docs/SUBMISSION.md">PR 提交与合并须知</a></dd></div>
               <div class="receipt__row" data-reveal><dt>PR 只放网页文件</dt><dd>不放 exe / zip</dd></div>
             </dl>
           </div>
@@ -139,8 +139,8 @@
       <h2 id="faq-title" class="section-title section-title--short" data-reveal>常见问题</h2>
       <div class="faq__text">
         <p data-reveal><strong>展出哪两类作业？</strong>「AI 创意项目：从想法到作品」（小组）与「我的 DeepSeek Harness」（个人定制 DSH、自制插件并做介绍页；硕士作业名「打造并介绍属于你的 DeepSeek Harness」）。</p>
-        <p data-reveal><strong>谁能看到这些作品？</strong>仓库与站点公开，任何人都能访问。展出前教师会确认学生本人同意。</p>
-        <p data-reveal><strong>会显示学号吗？</strong>不会。只署名姓名，不出现学号、班级名单等个人信息。</p>
+        <p data-reveal><strong>谁能看到这些作品？</strong>仓库、PR 与站点均公开。小组提交前须取得全员同意，公开作品、姓名和分工。</p>
+        <p data-reveal><strong>会显示学号吗？</strong>不会。卡片按姓名署名，小组分工记录在公开的 meta.json 中。请勿提交学号、班级名单等信息。</p>
         <p data-reveal><strong>学生可以要求撤下吗？</strong>可以。联系任课教师，作品会从站点与仓库当前版本移除；历史版本的清理由教师另行处理。</p>
         <p data-reveal><strong>作品版权是谁的？</strong>著作权归学生作者。站点仅作课程展示，转载需联系作者。</p>
         <p data-reveal><strong>仓库地址和网页怎么都放进来？</strong>仓库地址写在 meta.json 的 repo 字段，卡片上会显示「项目仓库」链接；网页内容（入口默认 index.html，可带同目录相对路径的 CSS/JS/图片等网页资源）随 PR 放进 works/&lt;id&gt;/，合并后直接托管在作业展站点。代码本体留在自己的 GitHub 仓库，不放进 PR；exe、压缩包、可执行脚本一律不能放进 PR。</p>

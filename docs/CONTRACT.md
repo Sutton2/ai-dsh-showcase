@@ -1,8 +1,8 @@
 # 接口契约 · ai-dsh-showcase
 
-所有实现者（含 agent）必须遵守本契约。仓库根：`/Users/yang/workspace/teaching/ai_intro/ai-dsh-showcase`。
+所有路径均相对展示仓库根目录。
 设计依据：`.taste-skill/notes.md`（文案 deck 全文）、`.taste-skill/direction.json`（方向单）。
-技能规则：`/Users/yang/.dsh/skills/magpie-skills/.skills/design-taste-frontend/SKILL.md`（house rules）。
+设计规则见 `design-taste-frontend` 技能。
 
 ## 目录与写_scope（互不重叠）
 
@@ -21,7 +21,8 @@
 
 ## works/<id>/meta.json
 
-- 必填：`assignment`（dsh|creative）、`title`、`authors`（字符串数组，仅姓名，小组写全部组员姓名）、`level`（undergrad|grad）、`type`（固定 html）、`date`（YYYY-MM-DD）、`summary`（≤60 字）、`consent`（bool）、`repo`（`https://github.com/<owner>/<repo>` 形式的 GitHub 仓库地址，不带 query/fragment）
+- 共同必填字段为 `assignment`（dsh|creative）、`title`、`level`（undergrad|grad）、`type`（固定 html）、`date`（YYYY-MM-DD）、`summary`（≤60 字）、`consent`（bool）、`repo`（`https://github.com/<owner>/<repo>` 形式的 GitHub 仓库地址，不带 query/fragment）。
+- 署名按作业类型二选一。`dsh` 必填 `authors`，仅含本人姓名的单元素字符串数组。`creative` 必填非空数组 `members`，每人一个对象，只含非空字符串 `name`（姓名）与 `role`（具体分工）。按数组顺序署名，允许同名。姓名和分工均不得含学号。`consent: true` 表示本人或全组同意公开作品和所填信息。
 - 可选：`tags`（数组）、`entry`（目录内相对路径，须以 `.html`/`.htm` 结尾，默认 `index.html`）、`thumbnail`（目录内相对路径）、`links`（≤3 项额外 {label, url(http(s))}，如演示视频/在线预览；仓库地址统一写 `repo`）、`draft`（默认 false）、`demo`（默认 false）
 - `id` = 目录名，限 `[a-z0-9-]`
 - `consent != true` 或 `draft == true` → 不发布，build 跳过并打印提示
@@ -63,7 +64,7 @@
 
 - media 新标签打开托管网页（`entry` 对应地址）
 - meta 行 space-between：层次 / 作业短标签（我的 DSH 或 AI 创意项目）/ 示例（仅 demo）/ YYYY-MM
-- author 行：authors 以「、」连接
+- 卡片、封面、搜索与 `works.json` 使用同一份姓名数组，小组取 `members[].name`，个人取 `authors`。卡片用「、」连接。分工保留在公开的作品 `meta.json` 中，不重复写入画廊索引。
 - links 行：首项固定为「项目仓库」（`meta.repo`），其后为 `meta.links` 中未与 repo 重复的项
 - `data-pair` 0–3 按发布序号轮换；四组配色（strip 背景/文字）：
   0: `#333231`/`#eeecea` 1: `#cdc3b6`/`#333231` 2: `#5c6b54`/`#ffffff` 3: `#e4e1dd`/`#333231`
@@ -124,7 +125,7 @@ jobs: build（ubuntu-latest，actions/checkout@v4，actions/setup-python@v5 pyth
 - `build.py --strict`：consent/draft 的「跳过」变为校验错误（非零退出），供 PR CI 使用；默认行为不变。
 - 分支（2026-12-17 用户选定）：`template`（空白模板，默认分支）为学生的起点；`main` = `template` + 已合并作品，是 PR 目标与 Pages 发布源。
 - `.github/workflows/validate.yml`：on pull_request(main)；范围守卫以 `origin/template` 与 PR 头的 merge-base 为基线——新增文件须全部在同一个 `works/<id>/` 目录内（不能散落在 `works/` 根下），无 D/M，其余路径无改动；再跑 `build.py --strict`（校验 `assignment`、`repo`、consent、entry、网页文件白名单与体积）。
-- 学生提交由学生自己的 DSH 按 `docs/SUBMISSION.md` §2 指令流程执行（校验 → 单卡预览 → fork → 分支 → 复制 → push → PR）；仓库不提供提交脚本（2026-12-03 用户确认）。
+- 学生提交与合并规则见 [PR 提交与合并须知](SUBMISSION.md)，代提交指令见 [DSH 提交指令](DSH.md)。仓库不提供提交脚本。
 - `scripts/preview.py`：单卡本地预览（复用 card_html；封面/缩略图内嵌 data URL；自包含单文件 HTML，输出在作品目录外）；不 build 整站、不发布。
 - `.github/PULL_REQUEST_TEMPLATE.md`：填写区 + 同意/隐私/范围必勾清单。
 

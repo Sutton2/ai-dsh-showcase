@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parent.parent
 LEVELS = ("undergrad", "grad")
 TYPES = ("html",)
 ASSIGNMENTS = ("dsh", "creative")
-REQUIRED = ("assignment", "title", "authors", "level", "type", "date", "summary", "consent", "repo")
+REQUIRED = ("assignment", "title", "level", "type", "date", "summary", "consent", "repo")
 ID_RE = re.compile(r"^[a-z0-9-]+$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 LONG_DIGITS_RE = re.compile(r"(?<!\d)\d{12}(?!\d)")
@@ -143,6 +143,45 @@ def validate_web_files(workdir, bad):
         bad("作品目录总大小 {:.1f}MB 超过 60MB 上限，大资源请放 GitHub 仓库".format(total_bytes / 1024 / 1024))
 
 
+def validate_credits(meta, bad):
+    """按作业类型检查署名，避免小组维护两份可能不一致的名单。"""
+    if meta.get("assignment") == "creative":
+        if "authors" in meta:
+            bad("小组请用 members 代替 authors，逐人填写姓名和分工")
+        members = meta.get("members")
+        if not isinstance(members, list) or not members:
+            bad("小组须在 members 中列出每位成员的姓名 name 和分工 role")
+            return
+        for i, member in enumerate(members, 1):
+            prefix = "members 第 {} 项".format(i)
+            if not isinstance(member, dict):
+                bad(prefix + "须为包含 name 和 role 的对象")
+                continue
+            if member.keys() - {"name", "role"}:
+                bad(prefix + "只允许填写 name 和 role")
+            for key, label in (("name", "姓名"), ("role", "具体分工")):
+                value = member.get(key)
+                if not isinstance(value, str) or not value.strip():
+                    bad(prefix + "须填写{} {}".format(label, key))
+                elif LONG_DIGITS_RE.search(value):
+                    bad(prefix + "的 {} 含疑似学号，请移除".format(key))
+    elif meta.get("assignment") == "dsh":
+        if "members" in meta:
+            bad("个人作业请用 authors 填写本人姓名，移除 members")
+        authors = meta.get("authors")
+        if (not isinstance(authors, list) or len(authors) != 1
+                or not isinstance(authors[0], str) or not authors[0].strip()
+                or LONG_DIGITS_RE.search(authors[0])):
+            bad("个人作业 authors 须为只含本人姓名的数组，不含学号")
+
+
+def author_names(meta):
+    """从已校验的作品信息提取公开署名，保留同名成员与原顺序。"""
+    if meta["assignment"] == "creative":
+        return [m["name"].strip() for m in meta["members"]]
+    return [name.strip() for name in meta["authors"]]
+
+
 def validate_meta(meta, wid, workdir):
     """校验一份 meta.json。返回 (错误列表, 规范化 entry, 规范化 thumbnail)。"""
     errs = []
@@ -158,10 +197,7 @@ def validate_meta(meta, wid, workdir):
         bad("assignment 须为 dsh（我的 DeepSeek Harness）或 creative（AI 创意项目）")
     if "title" in meta and (not isinstance(meta["title"], str) or not meta["title"].strip()):
         bad("title 须为非空字符串")
-    if "authors" in meta:
-        a = meta["authors"]
-        if not isinstance(a, list) or not a or not all(isinstance(x, str) and x.strip() for x in a):
-            bad("authors 须为非空字符串数组（仅姓名）")
+    validate_credits(meta, bad)
     if "level" in meta and meta["level"] not in LEVELS:
         bad("level 须为 undergrad 或 grad")
     if "type" in meta and meta["type"] not in TYPES:
@@ -381,7 +417,7 @@ def make_cover_svg(title, index, identity=""):
 
 def cover_identity(meta, config):
     """封面身份行：作者。"""
-    return "、".join(meta["authors"])
+    return "、".join(author_names(meta))
 
 
 def fill_slots(text, mapping):
@@ -401,7 +437,8 @@ def card_html(work, media_src, config):
     blank = True
     target = ' target="_blank" rel="noopener"' if blank else ""
     tags = meta.get("tags") or []
-    search = " ".join([meta["title"], assignment_label] + list(meta["authors"]) + list(tags) + [meta["summary"]]).lower()
+    names = author_names(meta)
+    search = " ".join([meta["title"], assignment_label] + names + list(tags) + [meta["summary"]]).lower()
     spans = [config["levels"][meta["level"]]["label"], assignment_label]
     if demo:
         spans.append("示例")
@@ -442,7 +479,7 @@ def card_html(work, media_src, config):
             pair=work["index"] % len(PAIRS),
             meta_row=meta_row,
             date=esc(meta["date"]),
-            authors=esc("、".join(meta["authors"])),
+            authors=esc("、".join(names)),
             summary=esc(meta["summary"]),
             links_row=links_row,
         )
@@ -473,7 +510,7 @@ def process_work(work, out, config):
     record = {
         "id": wid,
         "title": meta["title"],
-        "authors": meta["authors"],
+        "authors": author_names(meta),
         "level": meta["level"],
         "assignment": meta.get("assignment", "dsh"),
         "repo": meta.get("repo", ""),

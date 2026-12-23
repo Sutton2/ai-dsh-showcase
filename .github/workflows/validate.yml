@@ -18,12 +18,14 @@ jobs:
         with:
           python-version: "3.11"
       - name: 范围守卫（学生 PR 只允许新增 works/ 下目录）
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
-          # 以模板分支为基线：学生从 template 起步，main 上已合并的其他作品不算本 PR 的改动
-          git fetch origin template --depth=1
-          base="$(git merge-base FETCH_HEAD HEAD)"
-          changed="$(git diff --name-only "$base" HEAD)"
+          # HEAD 是试合并结果，含 main 已收录的作品。只统计学生分支的改动，构建仍用试合并结果。
+          git fetch origin template
+          base="$(git merge-base FETCH_HEAD "$PR_HEAD")"
+          changed="$(git diff --name-only "$base" "$PR_HEAD")"
           outside="$(printf '%s\n' "$changed" | grep -v '^works/' || true)"
           if [ -n "$outside" ]; then
             echo "错误：学生 PR 只允许新增 works/ 下的作品目录，以下改动超出范围：" >&2
@@ -31,7 +33,7 @@ jobs:
             exit 1
           fi
           # 新增文件必须位于 works/<id>/ 之内，不能直接散落在 works/ 根下
-          added="$(git diff --name-only --diff-filter=A "$base" HEAD)"
+          added="$(git diff --name-only --diff-filter=A "$base" "$PR_HEAD")"
           shallow="$(printf '%s\n' "$added" | grep -E '^works/[^/]+$' || true)"
           if [ -n "$shallow" ]; then
             echo "错误：文件必须放在 works/<id>/ 目录内，以下文件直接位于 works/ 根下：" >&2
@@ -45,17 +47,17 @@ jobs:
             printf '%s\n' "$dirs" >&2
             exit 1
           fi
-          deleted="$(git diff --name-only --diff-filter=D "$base" HEAD)"
+          deleted="$(git diff --name-only --diff-filter=D "$base" "$PR_HEAD")"
           if [ -n "$deleted" ]; then
             echo "错误：学生 PR 不允许删除文件：" >&2
             printf '%s\n' "$deleted" >&2
             exit 1
           fi
-          modified="$(git diff --name-only --diff-filter=M "$base" HEAD)"
+          modified="$(git diff --name-only --diff-filter=M "$base" "$PR_HEAD")"
           if [ -n "$modified" ]; then
             echo "错误：学生 PR 不允许修改已有文件（只能新增作品目录）：" >&2
             printf '%s\n' "$modified" >&2
             exit 1
           fi
-      - name: 构建校验（strict：consent、repo、作业类型与网页文件白名单）
+      - name: 严格构建（公开同意、成员分工、仓库地址与网页文件）
         run: python scripts/build.py --strict
